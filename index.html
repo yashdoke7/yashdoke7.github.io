@@ -2,1039 +2,171 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yash Doke — LLM systems, retrieval, robotics</title>
-<meta name="description" content="Yash Doke — final-year Computer Engineering student building LLM infrastructure: structural retrieval for coding agents, hierarchical memory for long contexts, and autonomous robotics.">
-<meta name="color-scheme" content="light dark">
-
-<meta property="og:title" content="Yash Doke — LLM systems, retrieval, robotics">
-<meta property="og:description" content="Structural retrieval for coding agents. Hierarchical memory for long contexts. Autonomous robotics.">
-<meta property="og:type" content="website">
-
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yash Doke | Tools, memory and evaluation for AI agents</title>
+<meta name="description" content="Yash Doke builds open-source tools for AI coding agents and measures whether they help: Drishya, SkeletonGraph, HierMem and PERCH. Final-year computer engineering student in Pune, India.">
+<link rel="canonical" href="https://yashdoke7.github.io/">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcfb">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0c0d">
+<meta property="og:title" content="Yash Doke builds tools for AI agents and measures whether they help">
+<meta property="og:description" content="Open-source observability, code retrieval and memory for AI agents, plus the software for an autonomous competition robot.">
+<meta property="og:type" content="profile">
+<meta property="og:url" content="https://yashdoke7.github.io/">
+<meta property="og:image" content="https://yashdoke7.github.io/portrait.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161618'/%3E%3Cpath d='M9 8l7 9 7-9M16 17v8' fill='none' stroke='%23d3a673' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+try { var t = localStorage.getItem('theme'); } catch (e) {}
+document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@1,6..72,300..500&display=swap" rel="stylesheet">
-
-<style>
-/* ============================================================
-   TOKENS
-   ============================================================ */
-:root{
-  --paper:#ffffff;
-  --ink:#0b0b0b;
-  --muted:#6e6e6e;
-  --faint:#a0a0a0;
-  --rule:rgba(0,0,0,.13);
-  --rule-soft:rgba(0,0,0,.07);
-  --wash:#f5f5f4;
-  --signal:#ff4b12;
-  --signal-ink:#ffffff;
-  --selection:rgba(255,75,18,.22);
-
-  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
-  --sans:'Archivo',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-  --serif:'Newsreader',Georgia,serif;
-
-  --gutter:clamp(1.25rem,5vw,5.5rem);
-  --maxw:1240px;
-  --rail:132px;
-}
-[data-theme="dark"]{
-  --paper:#0b0b0b;
-  --ink:#f2f1ef;
-  --muted:#8d8d8a;
-  --faint:#5e5e5c;
-  --rule:rgba(255,255,255,.15);
-  --rule-soft:rgba(255,255,255,.08);
-  --wash:#141413;
-  --signal:#ff5c28;
-  --signal-ink:#0b0b0b;
-  --selection:rgba(255,92,40,.28);
-}
-
-/* ============================================================
-   BASE
-   ============================================================ */
-*,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-}
-body{
-  margin:0;
-  background:var(--paper);
-  color:var(--ink);
-  font-family:var(--sans);
-  font-variation-settings:'wdth' 100,'wght' 400;
-  font-size:16px;
-  line-height:1.55;
-  -webkit-font-smoothing:antialiased;
-  text-rendering:optimizeLegibility;
-  transition:background-color .28s ease,color .28s ease;
-}
-::selection{background:var(--selection)}
-a{color:inherit;text-decoration:none}
-h1,h2,h3,h4{margin:0;font-weight:400;letter-spacing:-.02em}
-p{margin:0}
-ul{margin:0;padding:0;list-style:none}
-
-:focus-visible{
-  outline:2px solid var(--signal);
-  outline-offset:3px;
-  border-radius:1px;
-}
-
-.wrap{
-  max-width:var(--maxw);
-  margin:0 auto;
-  padding-inline:var(--gutter);
-}
-
-/* utility type */
-.mono{
-  font-family:var(--mono);
-  font-size:.6875rem;
-  letter-spacing:.1em;
-  text-transform:uppercase;
-  color:var(--muted);
-}
-.dim{color:var(--muted)}
-
-/* ============================================================
-   TOPBAR
-   ============================================================ */
-.topbar{
-  position:sticky;top:0;z-index:60;
-  background:color-mix(in srgb,var(--paper) 88%,transparent);
-  backdrop-filter:saturate(140%) blur(14px);
-  -webkit-backdrop-filter:saturate(140%) blur(14px);
-  border-bottom:1px solid var(--rule-soft);
-}
-.topbar-inner{
-  max-width:var(--maxw);margin:0 auto;
-  padding:.7rem var(--gutter);
-  display:flex;align-items:center;gap:1.5rem;
-}
-.brand{
-  font-family:var(--mono);font-size:.75rem;font-weight:700;
-  letter-spacing:.06em;white-space:nowrap;
-}
-.brand .dot{color:var(--signal)}
-.topnav{display:flex;gap:1.4rem;margin-left:auto}
-.topnav a{
-  font-family:var(--mono);font-size:.6875rem;letter-spacing:.1em;
-  text-transform:uppercase;color:var(--muted);
-  padding-bottom:2px;border-bottom:1px solid transparent;
-  transition:color .18s ease,border-color .18s ease;
-}
-.topnav a:hover{color:var(--ink);border-color:var(--signal)}
-@media(max-width:820px){.topnav{display:none}}
-
-.themetoggle{
-  margin-left:auto;
-  display:inline-flex;align-items:center;gap:.45rem;
-  background:none;border:1px solid var(--rule);
-  color:var(--muted);cursor:pointer;
-  font-family:var(--mono);font-size:.625rem;letter-spacing:.1em;
-  text-transform:uppercase;
-  padding:.4rem .6rem;border-radius:2px;
-  transition:border-color .18s ease,color .18s ease;
-}
-.topnav ~ .themetoggle{margin-left:1.4rem}
-.themetoggle:hover{color:var(--ink);border-color:var(--ink)}
-.themetoggle .glyph{width:9px;height:9px;border-radius:50%;background:var(--ink);flex:none}
-[data-theme="dark"] .themetoggle .glyph{background:var(--paper);box-shadow:inset -3px -1px 0 0 var(--ink)}
-
-/* ============================================================
-   HERO
-   ============================================================ */
-.hero{padding:clamp(3.5rem,10vw,7.5rem) 0 clamp(2rem,5vw,3.5rem)}
-.hero-eyebrow{
-  display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;
-  margin-bottom:clamp(1.25rem,3vw,2rem);
-}
-.hero-eyebrow .tick{
-  width:26px;height:1px;background:var(--signal);flex:none;
-}
-.hero-name{
-  font-size:clamp(3.1rem,13.5vw,10.5rem);
-  font-variation-settings:'wdth' 122,'wght' 780;
-  line-height:.82;
-  letter-spacing:-.035em;
-  margin:0 0 clamp(1.5rem,3.5vw,2.25rem);
-  text-transform:uppercase;
-}
-.hero-name .last{display:block;color:var(--ink)}
-.hero-name .stop{color:var(--signal)}
-
-.hero-lede{
-  max-width:44ch;
-  font-size:clamp(1.0625rem,2vw,1.3125rem);
-  line-height:1.5;
-  font-variation-settings:'wdth' 100,'wght' 420;
-  color:var(--ink);
-}
-.hero-lede em{
-  font-family:var(--serif);font-style:italic;
-  font-size:1.08em;
-  color:var(--muted);
-}
-
-/* hero body: lede + portrait */
-.hero-body{
-  display:grid;
-  grid-template-columns:minmax(0,44ch) minmax(0,248px);
-  gap:clamp(2rem,6vw,4.5rem);
-  align-items:start;
-  justify-content:space-between;
-}
-@media(max-width:880px){
-  .hero-body{grid-template-columns:1fr;gap:2.5rem}
-  .portrait{max-width:220px}
-}
-
-.portrait{margin:0}
-.portrait-frame{
-  position:relative;
-  border:1px solid var(--ink);
-  background:var(--wash);
-  aspect-ratio:4/5;
-  overflow:hidden;
-}
-.portrait-frame img{
-  width:100%;height:100%;
-  object-fit:cover;display:block;
-}
-.portrait-frame.empty::after{
-  content:"portrait.jpg";
-  position:absolute;inset:0;
-  display:grid;place-items:center;
-  font-family:var(--mono);font-size:.6875rem;
-  letter-spacing:.1em;text-transform:uppercase;
-  color:var(--faint);
-}
-.portrait-frame.empty img{display:none}
-.portrait figcaption{
-  display:flex;justify-content:space-between;gap:1rem;
-  margin-top:.6rem;padding-top:.5rem;
-  border-top:1px solid var(--rule-soft);
-  font-family:var(--mono);font-size:.625rem;
-  letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
-}
-.portrait figcaption .mark{color:var(--signal)}
-
-/* the signature: self-index */
-.index{
-  margin-top:clamp(2.75rem,6vw,4.5rem);
-  border-top:1px solid var(--ink);
-}
-.index-cap{
-  display:flex;justify-content:space-between;align-items:baseline;
-  padding:.6rem 0 .9rem;
-  border-bottom:1px solid var(--rule-soft);
-}
-.row{
-  display:grid;
-  grid-template-columns:var(--rail) 1fr auto;
-  gap:1.5rem;align-items:baseline;
-  padding:.95rem 0 .95rem .7rem;
-  margin-left:-.7rem;
-  border-bottom:1px solid var(--rule-soft);
-  position:relative;
-  transition:background-color .2s ease,padding-left .2s ease;
-}
-.row::before{
-  content:"";position:absolute;left:0;top:0;bottom:-1px;
-  width:2px;background:var(--signal);
-  transform:scaleY(0);transform-origin:top;
-  transition:transform .22s cubic-bezier(.2,.7,.3,1);
-}
-.row:hover,.row:focus-visible{background:var(--wash);padding-left:1.15rem}
-.row:hover::before,.row:focus-visible::before{transform:scaleY(1)}
-.row-key{
-  font-family:var(--mono);font-size:.8125rem;font-weight:500;
-  letter-spacing:-.01em;white-space:nowrap;
-}
-.row-desc{font-size:.9375rem;color:var(--muted);line-height:1.45}
-.row-metric{
-  font-family:var(--mono);font-size:.75rem;font-weight:500;
-  white-space:nowrap;color:var(--ink);
-}
-.row:hover .row-metric{color:var(--signal)}
-@media(max-width:720px){
-  .row{grid-template-columns:1fr auto;gap:.35rem 1rem}
-  .row-key{grid-column:1/-1}
-  .row-desc{font-size:.875rem}
-}
-
-/* ============================================================
-   SECTION SCAFFOLD
-   ============================================================ */
-.sec{padding:clamp(4rem,9vw,7rem) 0;border-top:1px solid var(--rule)}
-.sec-head{
-  display:grid;grid-template-columns:var(--rail) 1fr;gap:1.5rem;
-  margin-bottom:clamp(2rem,4vw,3rem);
-}
-.sec-title{
-  font-size:clamp(1.625rem,3.6vw,2.75rem);
-  font-variation-settings:'wdth' 112,'wght' 620;
-  letter-spacing:-.03em;line-height:1.02;
-  max-width:22ch;
-}
-.sec-note{
-  margin-top:.8rem;max-width:56ch;color:var(--muted);
-  font-size:.9375rem;line-height:1.6;
-}
-@media(max-width:720px){
-  .sec-head{grid-template-columns:1fr;gap:.75rem}
-}
-
-/* ============================================================
-   ABOUT
-   ============================================================ */
-.about{
-  display:grid;grid-template-columns:var(--rail) minmax(0,64ch);
-  gap:1.5rem;
-}
-.about p{
-  font-size:clamp(1.0625rem,1.7vw,1.1875rem);
-  line-height:1.68;margin-bottom:1.15rem;
-}
-.about p:last-child{margin-bottom:0}
-.about strong{font-variation-settings:'wdth' 100,'wght' 600;font-weight:400}
-.pull{
-  font-family:var(--serif);font-style:italic;
-  font-size:clamp(1.25rem,2.6vw,1.6rem);
-  line-height:1.35;color:var(--ink);
-  border-left:2px solid var(--signal);
-  padding-left:1.15rem;margin:2rem 0 0;
-}
-@media(max-width:720px){.about{grid-template-columns:1fr;gap:.75rem}}
-
-/* ============================================================
-   WORK ENTRIES
-   ============================================================ */
-.entry{
-  display:grid;grid-template-columns:var(--rail) minmax(0,1fr);
-  gap:1.5rem;
-  padding:clamp(2rem,4vw,2.75rem) 0;
-  border-top:1px solid var(--rule-soft);
-}
-.entry:first-of-type{border-top:1px solid var(--ink)}
-.entry-meta{display:flex;flex-direction:column;gap:.45rem;padding-top:.4rem}
-.entry-status{
-  font-family:var(--mono);font-size:.625rem;letter-spacing:.11em;
-  text-transform:uppercase;color:var(--signal);
-}
-.entry-year{font-family:var(--mono);font-size:.6875rem;color:var(--faint)}
-
-.entry-name{
-  font-size:clamp(1.4rem,3vw,2.05rem);
-  font-variation-settings:'wdth' 108,'wght' 640;
-  letter-spacing:-.03em;line-height:1.06;
-  display:inline-flex;align-items:baseline;gap:.55rem;
-}
-.entry-name .arrow{
-  font-family:var(--mono);font-size:.55em;color:var(--faint);
-  transition:transform .22s ease,color .22s ease;
-}
-a.entry-name:hover .arrow{transform:translate(3px,-3px);color:var(--signal)}
-.entry-tag{
-  display:block;margin-top:.5rem;
-  font-family:var(--mono);font-size:.75rem;color:var(--muted);
-  letter-spacing:-.005em;
-}
-.entry-body{
-  margin-top:1rem;max-width:62ch;
-  font-size:1rem;line-height:1.65;color:var(--ink);
-}
-.entry-body + .entry-body{margin-top:.75rem}
-
-.facts{
-  margin-top:1.5rem;
-  display:flex;flex-wrap:wrap;gap:0;
-  border:1px solid var(--rule);
-}
-.fact{
-  flex:1 1 168px;min-width:150px;
-  padding:.85rem 1rem;
-  border-right:1px solid var(--rule);
-}
-.fact:last-child{border-right:none}
-.fact-n{
-  font-family:var(--mono);font-size:1.05rem;font-weight:700;
-  letter-spacing:-.02em;display:block;
-}
-.fact-l{
-  font-family:var(--mono);font-size:.625rem;letter-spacing:.09em;
-  text-transform:uppercase;color:var(--muted);margin-top:.25rem;display:block;
-}
-@media(max-width:640px){
-  .fact{flex:1 1 100%;border-right:none;border-bottom:1px solid var(--rule)}
-  .fact:last-child{border-bottom:none}
-}
-
-.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.25rem}
-.chip{
-  font-family:var(--mono);font-size:.6875rem;
-  padding:.25rem .55rem;border:1px solid var(--rule);
-  color:var(--muted);border-radius:2px;
-}
-.links{display:flex;flex-wrap:wrap;gap:1.1rem;margin-top:1.25rem}
-.lk{
-  font-family:var(--mono);font-size:.75rem;
-  border-bottom:1px solid var(--rule);padding-bottom:1px;
-  transition:border-color .18s ease,color .18s ease;
-}
-.lk:hover{border-color:var(--signal);color:var(--signal)}
-@media(max-width:720px){
-  .entry{grid-template-columns:1fr;gap:.9rem}
-  .entry-meta{flex-direction:row;align-items:center;gap:.85rem;padding-top:0}
-}
-
-/* ============================================================
-   SMALLER PROJECT LIST
-   ============================================================ */
-.mini{border-top:1px solid var(--ink)}
-.mini-item{
-  display:grid;grid-template-columns:var(--rail) minmax(0,1fr) auto;
-  gap:1.5rem;align-items:baseline;
-  padding:1.35rem .7rem 1.35rem 0;
-  border-bottom:1px solid var(--rule-soft);
-  position:relative;
-  transition:padding-left .2s ease,background-color .2s ease;
-}
-.mini-item::before{
-  content:"";position:absolute;left:0;top:0;bottom:-1px;width:2px;
-  background:var(--signal);transform:scaleY(0);transform-origin:top;
-  transition:transform .22s cubic-bezier(.2,.7,.3,1);
-}
-.mini-item:hover{padding-left:.7rem;background:var(--wash)}
-.mini-item:hover::before{transform:scaleY(1)}
-.mini-name{
-  font-family:var(--mono);font-size:.875rem;font-weight:500;
-  letter-spacing:-.01em;
-}
-.mini-desc{font-size:.9375rem;color:var(--muted);line-height:1.5}
-.mini-desc b{
-  color:var(--ink);font-weight:400;
-  font-family:var(--mono);font-size:.85em;
-}
-.mini-stack{font-family:var(--mono);font-size:.6875rem;color:var(--faint);white-space:nowrap}
-@media(max-width:860px){
-  .mini-item{grid-template-columns:1fr;gap:.3rem}
-  .mini-stack{white-space:normal}
-}
-
-/* ============================================================
-   PUBLICATIONS
-   ============================================================ */
-.pub{
-  display:grid;grid-template-columns:var(--rail) minmax(0,1fr);
-  gap:1.5rem;padding:1.75rem 0;border-top:1px solid var(--rule-soft);
-}
-.pub:first-of-type{border-top:1px solid var(--ink)}
-.pub-venue{font-family:var(--mono);font-size:.6875rem;color:var(--muted);letter-spacing:.06em;padding-top:.3rem}
-.pub-title{
-  font-size:clamp(1.0625rem,2vw,1.25rem);line-height:1.4;
-  font-variation-settings:'wdth' 100,'wght' 560;
-  max-width:56ch;
-}
-.pub-doi{
-  display:inline-block;margin-top:.6rem;
-  font-family:var(--mono);font-size:.75rem;color:var(--muted);
-  border-bottom:1px solid var(--rule);padding-bottom:1px;
-}
-.pub-doi:hover{color:var(--signal);border-color:var(--signal)}
-@media(max-width:720px){.pub{grid-template-columns:1fr;gap:.55rem}}
-
-/* ============================================================
-   STACK / EDUCATION TABLES
-   ============================================================ */
-.deftable{border-top:1px solid var(--ink)}
-.defrow{
-  display:grid;grid-template-columns:var(--rail) minmax(0,1fr);
-  gap:1.5rem;padding:1rem 0;border-bottom:1px solid var(--rule-soft);
-}
-.defrow dt{
-  font-family:var(--mono);font-size:.6875rem;letter-spacing:.1em;
-  text-transform:uppercase;color:var(--muted);padding-top:.2rem;
-}
-.defrow dd{margin:0;font-size:.9375rem;line-height:1.7}
-.defrow dd .sep{color:var(--faint);padding:0 .35rem}
-@media(max-width:720px){.defrow{grid-template-columns:1fr;gap:.35rem}}
-
-/* ============================================================
-   CONTACT
-   ============================================================ */
-.contact{padding:clamp(4rem,9vw,7rem) 0 clamp(3rem,6vw,4rem);border-top:1px solid var(--ink)}
-.contact-line{
-  font-size:clamp(1.75rem,6vw,4rem);
-  font-variation-settings:'wdth' 114,'wght' 640;
-  letter-spacing:-.035em;line-height:1.02;
-  max-width:18ch;margin-bottom:2rem;
-}
-.contact-mail{
-  display:inline-block;
-  font-size:clamp(1.05rem,3.2vw,1.75rem);
-  font-variation-settings:'wdth' 100,'wght' 480;
-  letter-spacing:-.02em;
-  border-bottom:2px solid var(--signal);
-  padding-bottom:.15rem;
-  word-break:break-all;
-}
-.contact-mail:hover{color:var(--signal)}
-.elsewhere{
-  display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;
-  margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--rule-soft);
-}
-.elsewhere a{
-  font-family:var(--mono);font-size:.75rem;color:var(--muted);
-  border-bottom:1px solid transparent;padding-bottom:1px;
-  transition:color .18s ease,border-color .18s ease;
-}
-.elsewhere a:hover{color:var(--ink);border-color:var(--signal)}
-
-footer{
-  border-top:1px solid var(--rule);
-  padding:1.5rem 0 2.5rem;
-}
-.foot-inner{
-  display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;
-  justify-content:space-between;align-items:center;
-}
-.foot-inner span{font-family:var(--mono);font-size:.6875rem;color:var(--faint);letter-spacing:.05em}
-
-/* entrance — one orchestrated moment, nothing scattered */
-.rise{opacity:0;transform:translateY(14px)}
-.rise.in{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
-@media (prefers-reduced-motion:reduce){.rise{opacity:1;transform:none}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="main.js" defer></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Yash Doke","url":"https://yashdoke7.github.io/","image":"https://yashdoke7.github.io/portrait.jpg","affiliation":{"@type":"CollegeOrUniversity","name":"PES Modern College of Engineering, Pune"},"sameAs":["https://github.com/yashdoke7","https://www.linkedin.com/in/yash-doke","https://scholar.google.com/citations?user=jOg2MUIAAAAJ","https://orcid.org/0009-0001-3105-8227","https://pypi.org/user/yashdoke7/","https://huggingface.co/yashdoke7"]}
+</script>
 </head>
-
 <body>
-
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="#top">YASH DOKE<span class="dot">.</span></a>
-    <nav class="topnav" aria-label="Sections">
-      <a href="#about">About</a>
-      <a href="#work">Work</a>
-      <a href="#research">Research</a>
-      <a href="#robotics">Robotics</a>
-      <a href="#background">Background</a>
-      <a href="#contact">Contact</a>
-      <a href="https://drive.google.com/file/d/1wlQtOmUPFOkwIHbnV5GXh9T1mjbKtinV/view?usp=sharing" target="_blank" rel="noopener" style="color:var(--ink);border-color:var(--signal)">Résumé</a>
-    </nav>
-    <button class="themetoggle" id="themeBtn" type="button" aria-label="Switch to dark theme">
-      <span class="glyph" aria-hidden="true"></span><span id="themeLabel">Dark</span>
-    </button>
-  </div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="page top">
+  <a class="name" href="#main">Yash Doke</a>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#papers">Papers</a><a href="#about">About</a><a href="https://drive.google.com/file/d/1wlQtOmUPFOkwIHbnV5GXh9T1mjbKtinV/view?usp=sharing" target="_blank" rel="noopener">Résumé</a></nav>
+  <button class="theme" id="theme" type="button" aria-label="Switch theme">
+    <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M17 11.5A7.5 7.5 0 1 1 8.5 3a6 6 0 0 0 8.5 8.5Z"/></svg>
+    <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6 16 16M4 16l1.4-1.4M14.6 5.4 16 4"/></svg>
+  </button>
 </header>
 
-<main id="top">
-
-  <!-- ============ HERO ============ -->
-  <section class="hero wrap">
-    <div class="hero-eyebrow">
-      <span class="tick" aria-hidden="true"></span>
-      <span class="mono">B.E. Computer Engineering · PESMCOE, SPPU · Class of 2027</span>
-    </div>
-
-    <h1 class="hero-name">
-      Yash<span class="last">Doke<span class="stop">.</span></span>
-    </h1>
-
-    <div class="hero-body">
-      <p class="hero-lede">
-        I build the layer between a language model and everything it needs to know —
-        retrieval, memory, and context budgets. <em>The gap between research and production is where I work.</em>
-      </p>
-
-      <figure class="portrait">
-        <!-- Drop your photo in as portrait.jpg next to index.html -->
-        <div class="portrait-frame" id="portraitFrame">
-          <img id="portraitImg" src="portrait.jpg" alt="Yash Doke" width="600" height="750" loading="lazy">
-        </div>
-        <figcaption>
-          <span>Pune, IN</span>
-          <span class="mark">2026</span>
-        </figcaption>
-      </figure>
-    </div>
-
-    <!-- SIGNATURE: the page indexes itself -->
-    <div class="index" aria-label="Index of work">
-      <div class="index-cap">
-        <span class="mono">Index</span>
-        <span class="mono">4 systems · 2 preprints · 17 repos</span>
-      </div>
-
-      <a class="row" href="#skeletongraph">
-        <span class="row-key">skeletongraph</span>
-        <span class="row-desc">Structural code retrieval for coding agents, served over MCP</span>
-        <span class="row-metric">−42% p95 cost</span>
-      </a>
-      <a class="row" href="#hiermem">
-        <span class="row-key">llm-hiermem</span>
-        <span class="row-desc">Hierarchical paged memory for long-horizon conversations</span>
-        <span class="row-metric">93.3% retained</span>
-      </a>
-      <a class="row" href="#perch">
-        <span class="row-key">perch</span>
-        <span class="row-desc">Personal context you own, usable across every assistant</span>
-        <span class="row-metric">0 leaks</span>
-      </a>
-      <a class="row" href="#reasoning">
-        <span class="row-key">llm-reasoning-pipeline</span>
-        <span class="row-desc">Step-level failure diagnosis and targeted QLoRA repair</span>
-        <span class="row-metric">−63% failures</span>
-      </a>
-      <a class="row" href="#robotics">
-        <span class="row-key">robocon26</span>
-        <span class="row-desc">Autonomous navigation stack, ABU Robocon 2026</span>
-        <span class="row-metric">ROS2 · Isaac Sim</span>
-      </a>
-    </div>
-  </section>
-
-  <!-- ============ ABOUT ============ -->
-  <section class="sec" id="about">
-    <div class="wrap">
-      <div class="about">
-        <div class="mono">About</div>
-        <div>
-          <p>I'm a final-year Computer Engineering student in Pune, and most of what I've built comes
-             from the same observation: language models are rarely limited by the model. They're limited
-             by what reaches the context window, and by what it costs to put it there.</p>
-          <p>So I work on the plumbing. A retrieval engine that reads a repository's structure instead of
-             grepping it. A memory hierarchy borrowed from OS paging, so a fifty-turn conversation doesn't
-             quietly forget its own constraints. An admission gate that decides which of your personal
-             context a model is allowed to see. None of it is glamorous, and all of it is the difference
-             between a demo and something you'd actually run.</p>
-          <p>I try to finish things. Every project below is benchmarked against real baselines,
-             shipped as an installable package or a running system, and written up — because an idea that
-             stays in a folder never had to survive contact with anything.</p>
-          <p class="pull">Better context is invisible when it works and catastrophic when it doesn't.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ WORK ============ -->
-  <section class="sec" id="work">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="mono">Work</div>
-        <div>
-          <h2 class="sec-title">Systems I've built end&#8209;to&#8209;end</h2>
-          <p class="sec-note">Each of these was taken past the prototype stage — benchmarked against
-             published baselines, packaged, and released. Metrics are from my own evaluation harnesses;
-             the code and methodology are public.</p>
-        </div>
-      </div>
-
-      <!-- SkeletonGraph -->
-      <article class="entry" id="skeletongraph">
-        <div class="entry-meta">
-          <span class="entry-status">Released</span>
-          <span class="entry-year">2026</span>
-        </div>
-        <div>
-          <a class="entry-name" href="https://github.com/yashdoke7/skeletongraph" target="_blank" rel="noopener">
-            SkeletonGraph <span class="arrow" aria-hidden="true">↗</span>
-          </a>
-          <span class="entry-tag">zero-LLM structural retrieval for coding agents · PyPI · MCP Registry</span>
-
-          <p class="entry-body">Coding agents waste most of their budget before they solve anything —
-             grepping around a repository, reading whole files to find one function. SkeletonGraph replaces
-             that search with structure: a tree-sitter symbol and call graph across ten languages, ranked by
-             PageRank centrality, fused with BM25 and code embeddings through reciprocal rank fusion. No LLM
-             calls in the index, so it rebuilds instantly after every edit.</p>
-
-          <p class="entry-body">Evaluated on SWE-bench Verified with Docker-verified test runs against
-             eight competing pipelines, including aider's repo-map and two knowledge-graph tools. It matched
-             a frontier agent's solve rate while cutting the expensive tail — which turned out to be the real
-             finding: retrieval barely moves average cost, but it stops the worst 5% of tasks from running away.</p>
-
-          <div class="facts">
-            <div class="fact"><span class="fact-n">−42%</span><span class="fact-l">p95 task cost</span></div>
-            <div class="fact"><span class="fact-n">86%</span><span class="fact-l">first-search hit rate</span></div>
-            <div class="fact"><span class="fact-n">0.91</span><span class="fact-l">retrieval recall</span></div>
-            <div class="fact"><span class="fact-n">7×</span><span class="fact-l">fewer tokens than repo-map</span></div>
-          </div>
-
-          <div class="chips">
-            <span class="chip">tree-sitter</span><span class="chip">PageRank</span><span class="chip">BM25 + RRF</span>
-            <span class="chip">MCP</span><span class="chip">SWE-bench</span><span class="chip">Python</span>
-          </div>
-
-          <div class="links">
-            <a class="lk" href="https://github.com/yashdoke7/skeletongraph" target="_blank" rel="noopener">GitHub</a>
-            <a class="lk" href="https://pypi.org/project/skeletongraph/" target="_blank" rel="noopener">PyPI</a>
-            <a class="lk" href="https://doi.org/10.21203/rs.3.rs-10749266/v1" target="_blank" rel="noopener">Preprint</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- HierMem -->
-      <article class="entry" id="hiermem">
-        <div class="entry-meta">
-          <span class="entry-status">Released</span>
-          <span class="entry-year">2026</span>
-        </div>
-        <div>
-          <a class="entry-name" href="https://github.com/yashdoke7/llm-hiermem" target="_blank" rel="noopener">
-            HierMem <span class="arrow" aria-hidden="true">↗</span>
-          </a>
-          <span class="entry-tag">constraint-preserving hierarchical memory for long conversations · PyPI</span>
-
-          <p class="entry-body">Long conversations decay in a specific way: the model doesn't forget
-             everything evenly, it forgets the constraints you set at the start. HierMem borrows virtual-memory
-             paging to fix that — a four-level hierarchy from a compact topic index down to raw turns, a
-             stateless curator that decides what to page in, and a non-evictable zone for constraints that
-             must survive.</p>
-
-          <p class="entry-body">Benchmarked over fifty-turn conversations across four domains against RAG,
-             RAG+summary, MemGPT-style memory, and full-history prompting. The result that mattered wasn't
-             the score — it was that <em>placement policy, not retrieval volume,</em> turned out to dominate
-             whether a constraint survived.</p>
-
-          <div class="facts">
-            <div class="fact"><span class="fact-n">93.3%</span><span class="fact-l">constraint survival</span></div>
-            <div class="fact"><span class="fact-n">4.7×</span><span class="fact-l">context compression</span></div>
-            <div class="fact"><span class="fact-n">8.46</span><span class="fact-l">judge score (vs 6.90)</span></div>
-            <div class="fact"><span class="fact-n">1.4k+</span><span class="fact-l">PyPI downloads</span></div>
-          </div>
-
-          <div class="chips">
-            <span class="chip">PyTorch</span><span class="chip">ChromaDB</span><span class="chip">LiteLLM</span>
-            <span class="chip">LLM-as-judge</span><span class="chip">Python</span>
-          </div>
-
-          <div class="links">
-            <a class="lk" href="https://github.com/yashdoke7/llm-hiermem" target="_blank" rel="noopener">GitHub</a>
-            <a class="lk" href="https://pypi.org/project/hiermem/" target="_blank" rel="noopener">PyPI</a>
-            <a class="lk" href="https://doi.org/10.21203/rs.3.rs-10055780/v1" target="_blank" rel="noopener">Preprint</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- PERCH -->
-      <article class="entry" id="perch">
-        <div class="entry-meta">
-          <span class="entry-status">In progress</span>
-          <span class="entry-year">2026</span>
-        </div>
-        <div>
-          <span class="entry-name">PERCH</span>
-          <span class="entry-tag">a personal agent whose memory belongs to you, not to a vendor</span>
-
-          <p class="entry-body">Every assistant I use keeps its own private copy of who I am, and none of
-             them talk to each other. PERCH inverts that: your context lives in one place you own — imported
-             from the official exports of the assistants you already pay for — and is summoned by a hotkey
-             inside whatever application you're already working in, answering beside your work and writing
-             back into it.</p>
-
-          <p class="entry-body">The hard part was never the panel. It was the admission gate: a declarative,
-             auditable rule layer over six user-owned memory classes that decides what any given model is
-             allowed to see, and routes private classes to a local model instead of the cloud. A single global
-             relevance threshold stops leaks but throws your identity away, so you stop sounding like yourself.
-             Per-class floors keep both.</p>
-
-          <div class="facts">
-            <div class="fact"><span class="fact-n">0</span><span class="fact-l">leaked items in ablation</span></div>
-            <div class="fact"><span class="fact-n">6</span><span class="fact-l">memory classes</span></div>
-            <div class="fact"><span class="fact-n">4B → API</span><span class="fact-l">one memory, two model tiers</span></div>
-          </div>
-
-          <div class="chips">
-            <span class="chip">Ollama</span><span class="chip">SQLite</span><span class="chip">Windows UIA</span>
-            <span class="chip">local-first</span><span class="chip">Python</span>
-          </div>
-        </div>
-      </article>
-
-      <!-- Reasoning pipeline -->
-      <article class="entry" id="reasoning">
-        <div class="entry-meta">
-          <span class="entry-status">Released</span>
-          <span class="entry-year">2025</span>
-        </div>
-        <div>
-          <a class="entry-name" href="https://github.com/yashdoke7/llm-reasoning-pipeline" target="_blank" rel="noopener">
-            LLM Reasoning Pipeline <span class="arrow" aria-hidden="true">↗</span>
-          </a>
-          <span class="entry-tag">diagnosing where reasoning breaks, then fixing that specific break</span>
-
-          <p class="entry-body">Most reasoning benchmarks tell you whether a model got the answer wrong.
-             This one tells you which step went wrong. Ground-truth backtracking and error-propagation
-             analysis locate the failing link in a chain, teacher–student diagnostics classify it, and then
-             a QLoRA fine-tune targets that failure mode specifically rather than retraining on everything.</p>
-
-          <div class="facts">
-            <div class="fact"><span class="fact-n">62.5 → 76.3%</span><span class="fact-l">reasoning accuracy</span></div>
-            <div class="fact"><span class="fact-n">−63%</span><span class="fact-l">step-level failures</span></div>
-            <div class="fact"><span class="fact-n">3.5×</span><span class="fact-l">reasoning stability</span></div>
-          </div>
-
-          <div class="chips">
-            <span class="chip">Qwen2.5-3B</span><span class="chip">QLoRA / PEFT</span><span class="chip">llama.cpp</span>
-            <span class="chip">GGUF</span><span class="chip">PyTorch</span>
-          </div>
-
-          <div class="links">
-            <a class="lk" href="https://github.com/yashdoke7/llm-reasoning-pipeline" target="_blank" rel="noopener">GitHub</a>
-          </div>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <!-- ============ SELECTED PROJECTS ============ -->
-  <section class="sec" id="more">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="mono">Also built</div>
-        <div>
-          <h2 class="sec-title">Smaller things, finished</h2>
-          <p class="sec-note">Applied ML and full-stack work — mostly from hackathons and coursework,
-             all of it running.</p>
-        </div>
-      </div>
-
-      <div class="mini">
-        <a class="mini-item" href="https://github.com/yashdoke7/ai-generated-video-detection" target="_blank" rel="noopener">
-          <span class="mini-name">ai-generated-video-detection</span>
-          <span class="mini-desc">Deepfake detection built to survive dataset shift — SigLIP representations, replay buffers, knowledge distillation. <b>92% AUC-ROC</b></span>
-          <span class="mini-stack">PyTorch · SigLIP · Continual Learning</span>
-        </a>
-        <a class="mini-item" href="https://github.com/yashdoke7/AquaIntel" target="_blank" rel="noopener">
-          <span class="mini-name">AquaIntel</span>
-          <span class="mini-desc">Weather-aware ship routing with dynamically weighted A*, live environmental signals, interactive charts. <b>3.6h → 36min pipeline</b></span>
-          <span class="mini-stack">TypeScript · A* · Leaflet.js</span>
-        </a>
-        <a class="mini-item" href="https://github.com/yashdoke7/FraudDetection" target="_blank" rel="noopener">
-          <span class="mini-name">FraudDetection</span>
-          <span class="mini-desc">Real-time transaction scoring with transactional and geolocation features, served over FastAPI. <b>96.2% accuracy · 0.92 AUC</b></span>
-          <span class="mini-stack">XGBoost · FastAPI · scikit-learn</span>
-        </a>
-        <a class="mini-item" href="https://github.com/yashdoke7/nutrisense" target="_blank" rel="noopener">
-          <span class="mini-name">NutriSense</span>
-          <span class="mini-desc">Multimodal food recognition and dietary Q&amp;A with longitudinal trends and a persistent cloud backend.</span>
-          <span class="mini-stack">Gemini API · Firebase · FastAPI</span>
-        </a>
-        <a class="mini-item" href="https://github.com/Harsh-4210/Self_Evolving_Multi_Agent_Governance" target="_blank" rel="noopener">
-          <span class="mini-name">multi-agent-governance</span>
-          <span class="mini-desc">Simulation of adaptive governance — PPO agents, quadratic voting, reputation-weighted decisions, event logging.</span>
-          <span class="mini-stack">Ray RLlib · PettingZoo · PPO</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ RESEARCH ============ -->
-  <section class="sec" id="research">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="mono">Research</div>
-        <div>
-          <h2 class="sec-title">Preprints</h2>
-          <p class="sec-note">Both write up systems above, with full evaluation methodology and the
-             negative results included.</p>
-        </div>
-      </div>
-
+<main class="page" id="main">
+  <section class="intro">
+    <div class="intro-text">
       <div>
-        <article class="pub">
-          <div class="pub-venue">Preprint · 2026</div>
-          <div>
-            <h3 class="pub-title">SkeletonGraph: A Zero-LLM Structural Retrieval Engine for Coding Agents,
-              and Why Its Gains Land in the Cost Tail, Not the Median</h3>
-            <a class="pub-doi" href="https://doi.org/10.21203/rs.3.rs-10749266/v1" target="_blank" rel="noopener">
-              10.21203/rs.3.rs-10749266/v1</a>
-          </div>
-        </article>
-
-        <article class="pub">
-          <div class="pub-venue">Preprint · Jun 2026</div>
-          <div>
-            <h3 class="pub-title">HierMem: Context Curation Over Context Scaling — Hierarchical Memory with
-              Invariant Constraint Placement for Long-Horizon LLM Conversations</h3>
-            <a class="pub-doi" href="https://doi.org/10.21203/rs.3.rs-10055780/v1" target="_blank" rel="noopener">
-              10.21203/rs.3.rs-10055780/v1</a>
-          </div>
-        </article>
+        <h1>I build tools for AI coding agents, and test whether they actually help.</h1>
+        <p>I’m a final-year computer engineering student in Pune. I’ve shipped three open-source tools, <b>Drishya</b>, <b>SkeletonGraph</b> and <b>HierMem</b>, written two research preprints, and led software for a robot that competed at ABU Robocon 2026.</p>
+        <p>I’m looking for AI engineering and research roles.</p>
       </div>
+      <div class="links"><a href="mailto:yashdoke215@gmail.com">Email</a><a href="https://github.com/yashdoke7" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/yash-doke" target="_blank" rel="noopener">LinkedIn</a><a href="https://scholar.google.com/citations?user=jOg2MUIAAAAJ&amp;hl=en" target="_blank" rel="noopener">Scholar</a><a href="https://x.com/YashDoke11" target="_blank" rel="noopener">X</a></div>
     </div>
+    <img src="img/yash.webp" width="690" height="862" alt="Yash Doke smiling, wearing a hoodie that reads Forget Rules" fetchpriority="high">
   </section>
 
-  <!-- ============ ROBOTICS ============ -->
-  <section class="sec" id="robotics">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="mono">Robotics</div>
-        <div>
-          <h2 class="sec-title">ABU Robocon 2026 — Team Vulcans</h2>
-          <p class="sec-note">Software &amp; AI Lead, PESMCOE. Competition complete.</p>
-        </div>
-      </div>
-
-      <article class="entry" style="border-top:1px solid var(--ink)">
-        <div class="entry-meta">
-          <span class="entry-status">Complete</span>
-          <span class="entry-year">2026</span>
-        </div>
-        <div>
-          <a class="entry-name" href="https://github.com/yashdoke7/robocon26" target="_blank" rel="noopener">
-            R2 autonomous stack <span class="arrow" aria-hidden="true">↗</span>
-          </a>
-          <span class="entry-tag">ROS2 · perception · path planning under partial observability</span>
-
-          <p class="entry-body">I led software and AI for our Robocon robot: the ROS2 architecture,
-             real-time perception, and path planning where the map is incomplete and the obstacles move.
-             Validated in Isaac Sim and Gazebo before it ever touched hardware, then integrated with the
-             embedded controllers — including closed-loop position-hold on an ESP32 mecanum base, so the
-             robot actively resists being pushed off its mark.</p>
-
-          <div class="chips">
-            <span class="chip">ROS2</span><span class="chip">NVIDIA Isaac Sim</span><span class="chip">Gazebo</span>
-            <span class="chip">ESP32</span><span class="chip">PID</span><span class="chip">C++ / Python</span>
+  <section class="block" id="work">
+    <h2>Selected work</h2>
+    <div class="work">
+      <article class="wide" id="drishya">
+        <div class="media clay"><div class="frames">
+          <img class="on" id="v-live" src="img/drishya-live.webp" srcset="img/drishya-live-800.webp 800w, img/drishya-live.webp 1440w" sizes="(max-width: 560px) 170vw, (max-width: 1160px) 85vw, 960px" width="1440" height="900" loading="lazy" alt="A live Claude Code session in Drishya: the prompt, the file the agent opened and the search it ran, beside the repository files">
+          <img id="v-changes" src="img/drishya-changes.webp" srcset="img/drishya-changes-800.webp 800w, img/drishya-changes.webp 1440w" sizes="(max-width: 560px) 170vw, (max-width: 1160px) 85vw, 960px" width="1440" height="900" loading="lazy" alt="Drishya comparing a branch with main, with the agent session that edited each file">
+          <img id="v-graph" src="img/drishya-graph.webp" srcset="img/drishya-graph-800.webp 800w, img/drishya-graph.webp 1440w" sizes="(max-width: 560px) 170vw, (max-width: 1160px) 85vw, 960px" width="1440" height="900" loading="lazy" alt="Drishya’s Git graph with branches, tags and recent commits">
+        </div></div>
+        <div class="row">
+          <div class="info">
+            <h3>Drishya</h3>
+            <p>See what your coding agent really did: every file it read, command it ran and line it changed, live or replayed. Works with Claude Code, Codex and Antigravity, and runs on your machine.</p>
+            <p>Co-created, with <strong>1,100+ npm downloads</strong> in the first month. I designed the pipeline that reads all three agents’ logs, cut the delay from action to screen from <strong>1.40 s to 142 ms</strong>, and shipped it over 470+ merged pull requests.</p>
+            <div class="links"><a href="https://drishya-dev.github.io/drishya/" target="_blank" rel="noopener">Website</a><a href="https://github.com/drishya-dev/drishya" target="_blank" rel="noopener">GitHub</a><a href="https://www.npmjs.com/package/drishya" target="_blank" rel="noopener">npm</a></div>
           </div>
-
-          <div class="links">
-            <a class="lk" href="https://github.com/yashdoke7/robocon26" target="_blank" rel="noopener">GitHub</a>
+          <div class="tabs" role="tablist" aria-label="Drishya views">
+            <button class="tab" role="tab" type="button" aria-selected="true" aria-controls="v-live">Session</button>
+            <button class="tab" role="tab" type="button" aria-selected="false" aria-controls="v-changes" tabindex="-1">Changes</button>
+            <button class="tab" role="tab" type="button" aria-selected="false" aria-controls="v-graph" tabindex="-1">Git graph</button>
           </div>
+        </div>
+      </article>
+
+      <article id="skeletongraph">
+        <div class="media fuse">
+          <div class="fuse-q">“_alter_field drops the wrong index on SQLite”</div>
+          <div class="fuse-cols">
+            <div><b>Text</b><ul><li>alter_field</li><li class="hit">_alter_field</li><li>add_field</li><li>index_sql</li></ul></div>
+            <div><b>Meaning</b><ul><li>_delete_index_sql</li><li>index_sql</li><li class="hit">_alter_field</li><li>_constraint_names</li></ul></div>
+            <div><b>Call graph</b><ul><li>_remake_table</li><li class="hit">_alter_field</li><li>execute</li><li>column_sql</li></ul></div>
+          </div>
+          <ul class="fuse-out"><li class="hit"><span>_alter_field</span><span>schema.py:412</span></li><li>index_sql</li><li>_delete_index_sql</li></ul>
+        </div>
+        <div class="info">
+          <h3>SkeletonGraph</h3>
+          <p>An MCP server that hands a coding agent the right function instead of a pile of files. It ranks code by text, meaning and call graph, with no LLM in the index. <strong>2.58K PyPI downloads.</strong></p>
+          <p>It ranks the right file 37% better than BM25 (MRR). In my tests with production agents it solved no more tasks, but matched them at 42% lower cost in the expensive tail.</p>
+          <div class="links"><a href="https://github.com/yashdoke7/skeletongraph" target="_blank" rel="noopener">GitHub</a><a href="https://pypi.org/project/skeletongraph/" target="_blank" rel="noopener">PyPI</a><a href="https://doi.org/10.21203/rs.3.rs-10749266/v1" target="_blank" rel="noopener">Preprint</a></div>
+        </div>
+      </article>
+
+      <article id="hiermem">
+        <div class="media mem" role="img" aria-label="HierMem keeps your rules pinned, and pages a topic index, summaries, embeddings and full turns in when needed">
+          <div class="pin">Your rules <span>always in view</span></div>
+          <div>Topic index</div><div>Summaries</div><div>Embeddings</div><div>Full turns <span>fetched when needed</span></div>
+        </div>
+        <div class="info">
+          <h3>HierMem</h3>
+          <p>Memory for long AI conversations, modelled on how an operating system pages memory. A small model picks which history to bring back, and your rules stay pinned. <strong>3.09K PyPI downloads.</strong></p>
+          <p>A blind LLM judge scored it 8.46 against 6.91 for full history at the same budget, on synthetic 50-turn chats. I later audited my own results and cut the compression claim from 4.7× to 1.72×.</p>
+          <div class="links"><a href="https://github.com/yashdoke7/llm-hiermem" target="_blank" rel="noopener">GitHub</a><a href="https://pypi.org/project/hiermem/" target="_blank" rel="noopener">PyPI</a><a href="https://doi.org/10.21203/rs.3.rs-10055780/v1" target="_blank" rel="noopener">Preprint</a></div>
+        </div>
+      </article>
+
+      <article id="perch">
+        <div class="media dusk perch"><img src="img/perch-gate.webp" width="386" height="580" loading="lazy" alt="PERCH listing the memories it left out of an answer, and how far each fell below the bar"></div>
+        <div class="info">
+          <h3>PERCH</h3>
+          <p>A Windows assistant you call up over any app. Its memory is a folder of files you own, private topics stay on a local model, and it tells you what it chose not to use.</p>
+          <p>On my own held-out benchmark it scored F1 0.86 against 0.49 for plain top-4 retrieval, and unwanted private recalls fell from 24 to 0.</p>
+          <div class="links"><a href="https://github.com/yashdoke7/perch" target="_blank" rel="noopener">GitHub</a></div>
+        </div>
+      </article>
+
+      <article id="robocon">
+        <div class="media dusk field">
+          <svg id="field" viewBox="0 14 600 326" role="group" aria-label="Robot field, 4 rows by 3 columns"></svg>
+          <div class="field-foot"><output id="route-text"></output><button id="reset" type="button" hidden>Reset</button></div>
+        </div>
+        <div class="info">
+          <h3>ABU Robocon 2026</h3>
+          <p>I led software and AI for Team Vulcans: planning, vision and control for an autonomous robot, from simulation to an NVIDIA Jetson at the national event in Delhi.</p>
+          <p>The field above uses the robot’s own height map. <strong>Click a block to close it</strong> and A* finds another way out.</p>
+          <div class="links"><a href="https://github.com/yashdoke7/robocon26" target="_blank" rel="noopener">GitHub</a></div>
         </div>
       </article>
     </div>
   </section>
 
-  <!-- ============ BACKGROUND ============ -->
-  <section class="sec" id="background">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="mono">Background</div>
-        <div><h2 class="sec-title">Education &amp; stack</h2></div>
-      </div>
-
-      <dl class="deftable">
-        <div class="defrow">
-          <dt>Degree</dt>
-          <dd>B.E. Computer Engineering, PESMCOE — Savitribai Phule Pune University<span class="sep">·</span>Class of 2027</dd>
-        </div>
-        <div class="defrow">
-          <dt>Standing</dt>
-          <dd>CGPA 9.38 / 10</dd>
-        </div>
-        <div class="defrow">
-          <dt>Coursework</dt>
-          <dd>Machine Learning<span class="sep">·</span>Design &amp; Analysis of Algorithms<span class="sep">·</span>Information Retrieval<span class="sep">·</span>Artificial Intelligence<span class="sep">·</span>Data Science &amp; Big Data Analytics<span class="sep">·</span>Distributed Systems<span class="sep">·</span>Theory of Computation<span class="sep">·</span>Cyber Security</dd>
-        </div>
-        <div class="defrow">
-          <dt>Languages</dt>
-          <dd>Python<span class="sep">·</span>C++<span class="sep">·</span>TypeScript<span class="sep">·</span>SQL<span class="sep">·</span>MATLAB</dd>
-        </div>
-        <div class="defrow">
-          <dt>ML</dt>
-          <dd>PyTorch<span class="sep">·</span>Transformers<span class="sep">·</span>QLoRA / PEFT<span class="sep">·</span>XGBoost<span class="sep">·</span>SigLIP<span class="sep">·</span>sentence-transformers</dd>
-        </div>
-        <div class="defrow">
-          <dt>LLM systems</dt>
-          <dd>Ollama<span class="sep">·</span>llama.cpp / GGUF<span class="sep">·</span>LiteLLM<span class="sep">·</span>RAG<span class="sep">·</span>MCP<span class="sep">·</span>tree-sitter<span class="sep">·</span>ChromaDB</dd>
-        </div>
-        <div class="defrow">
-          <dt>Robotics</dt>
-          <dd>ROS2<span class="sep">·</span>NVIDIA Isaac Sim<span class="sep">·</span>Gazebo<span class="sep">·</span>path planning<span class="sep">·</span>reinforcement learning</dd>
-        </div>
-        <div class="defrow">
-          <dt>Backend</dt>
-          <dd>FastAPI<span class="sep">·</span>Flask<span class="sep">·</span>PostgreSQL<span class="sep">·</span>MongoDB<span class="sep">·</span>Firebase</dd>
-        </div>
-        <div class="defrow">
-          <dt>Infra</dt>
-          <dd>Docker<span class="sep">·</span>Google Cloud<span class="sep">·</span>AWS<span class="sep">·</span>AMD Developer Cloud<span class="sep">·</span>Git<span class="sep">·</span>pytest</dd>
-        </div>
-      </dl>
+  <section class="block">
+    <h2>More projects</h2>
+    <div class="list">
+      <a href="https://github.com/yashdoke7/llm-reasoning-pipeline" target="_blank" rel="noopener"><strong>Reasoning evaluation</strong><span>Grades each reasoning step, then fine-tunes Qwen2.5-3B with QLoRA on the weak ones. Arithmetic rose from 15% to 100%; factual accuracy fell from 80% to 15%.</span></a>
+      <a href="https://github.com/yashdoke7/pharmapulse" target="_blank" rel="noopener"><strong>PharmaPulse</strong><span>Forecasts pharmacy demand and turns it into a purchase order. Cost 0.4–17.9% less than the standard method in all three replayed test windows.</span></a>
+      <a href="https://github.com/yashdoke7/ai-generated-video-detection" target="_blank" rel="noopener"><strong>Video detection</strong><span>Spots AI-generated video with SigLIP embeddings, with continual learning to limit forgetting.</span></a>
+      <a href="https://github.com/yashdoke7/fraud-detection" target="_blank" rel="noopener"><strong>Fraud detection</strong><span>Real-time transaction scoring with XGBoost and neural networks. 96.2% accuracy, 0.92 AUC-ROC.</span></a>
+      <a href="https://github.com/yashdoke7/nutrisense" target="_blank" rel="noopener"><strong>NutriSense</strong><span>Hackathon prototype: a meal photo in, a nutrition log out. Gemini, FastAPI and React.</span></a>
+      <a href="https://github.com/yashdoke7/AquaIntel" target="_blank" rel="noopener"><strong>AquaIntel</strong><span>Ship routing around live weather with A*. Cut the data update from 3.6 hours to 36 minutes.</span></a>
+      <a href="https://github.com/Harsh-4210/Self_Evolving_Multi_Agent_Governance" target="_blank" rel="noopener"><strong>Multi-agent governance</strong><span>Reinforcement-learning agents that vote on shared decisions. Team project.</span></a>
     </div>
   </section>
 
-  <!-- ============ CONTACT ============ -->
-  <section class="contact" id="contact">
-    <div class="wrap">
-      <div class="mono" style="margin-bottom:1.5rem">Contact</div>
-      <h2 class="contact-line">Open to research and engineering roles.</h2>
-      <a class="contact-mail" href="mailto:yashdoke215@gmail.com">yashdoke215@gmail.com</a>
-
-      <div class="elsewhere">
-        <a href="https://github.com/yashdoke7" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://linkedin.com/in/yash-doke" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://scholar.google.com/citations?user=jOg2MUIAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
-        <a href="https://orcid.org/0009-0001-3105-8227" target="_blank" rel="noopener">ORCID</a>
-        <a href="https://pypi.org/user/yashdoke7/" target="_blank" rel="noopener">PyPI</a>
-        <a href="https://huggingface.co/yashdoke7" target="_blank" rel="noopener">Hugging Face</a>
-        <a href="https://drive.google.com/file/d/1wlQtOmUPFOkwIHbnV5GXh9T1mjbKtinV/view?usp=sharing" target="_blank" rel="noopener">Résumé (PDF)</a>
-      </div>
+  <section class="block two" id="papers">
+    <h2>Papers</h2>
+    <div class="stack">
+      <div><h3><a href="https://doi.org/10.21203/rs.3.rs-10749266/v1" target="_blank" rel="noopener">SkeletonGraph: A Zero-LLM Structural Retrieval Engine for Coding Agents, and Why Its Gains Land in the Cost Tail, Not the Median</a></h3><p>Research Square preprint, 2026. Expanded version under review.</p></div>
+      <div><h3><a href="https://doi.org/10.21203/rs.3.rs-10055780/v1" target="_blank" rel="noopener">HierMem: Context Curation Over Context Scaling — Hierarchical Memory with Invariant Constraint Placement for Long-Horizon LLM Conversations</a></h3><p>Research Square preprint, 2026.</p></div>
     </div>
   </section>
 
+  <section class="block two" id="about">
+    <h2>About</h2>
+    <div class="stack">
+      <div><h3>B.E. Computer Engineering, CGPA 9.38/10</h3><p>PES Modern College of Engineering, Savitribai Phule Pune University. 2023 to 2027.</p></div>
+      <div><h3>Generative AI Engineering Intern, Prodigy Infotech</h3><p>November to December 2025, remote. Put five generative models behind one API and interface.</p></div>
+      <div><h3>Winner, AMD Developer Hackathon Act II</h3><p>Hosted on lablab.ai.</p></div>
+      <div><h3>What I work with</h3><p>Python, TypeScript, C++ and SQL. PyTorch, Transformers, QLoRA, MCP, RAG and LLM evaluation. FastAPI, Node.js, React, SQLite and Docker. OpenCV, YOLOv8, Jetson, ESP32 and Isaac Sim.</p></div>
+    </div>
+  </section>
+
+  <footer class="end" id="contact">
+    <h2>Hiring, or working on agents?<br><a href="mailto:yashdoke215@gmail.com">yashdoke215@gmail.com</a></h2>
+    <div class="links"><a href="https://github.com/yashdoke7" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/yash-doke" target="_blank" rel="noopener">LinkedIn</a><a href="https://scholar.google.com/citations?user=jOg2MUIAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a><a href="https://orcid.org/0009-0001-3105-8227" target="_blank" rel="noopener">ORCID</a><a href="https://pypi.org/user/yashdoke7/" target="_blank" rel="noopener">PyPI</a><a href="https://huggingface.co/yashdoke7" target="_blank" rel="noopener">Hugging Face</a><a href="https://drive.google.com/file/d/1wlQtOmUPFOkwIHbnV5GXh9T1mjbKtinV/view?usp=sharing" target="_blank" rel="noopener">Résumé</a></div>
+  </footer>
 </main>
-
-<footer>
-  <div class="wrap foot-inner">
-    <span>Pune, India</span>
-    <span>Last updated August 2026</span>
-  </div>
-</footer>
-
-<script>
-(function(){
-  var root=document.documentElement,
-      btn=document.getElementById('themeBtn'),
-      label=document.getElementById('themeLabel');
-
-  function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-  function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
-
-  var saved=load('theme');
-  var initial=saved || (window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-  apply(initial);
-
-  function apply(t){
-    root.setAttribute('data-theme',t);
-    label.textContent = t==='dark' ? 'Light' : 'Dark';
-    btn.setAttribute('aria-label','Switch to '+(t==='dark'?'light':'dark')+' theme');
-  }
-
-  btn.addEventListener('click',function(){
-    var next = root.getAttribute('data-theme')==='dark' ? 'light' : 'dark';
-    apply(next); store('theme',next);
-  });
-
-  // portrait: show a labelled frame until the photo is dropped in
-  var pImg=document.getElementById('portraitImg'),
-      pFrame=document.getElementById('portraitFrame');
-  if(pImg&&pFrame){
-    pImg.addEventListener('error',function(){pFrame.classList.add('empty')});
-    if(pImg.complete&&pImg.naturalWidth===0){pFrame.classList.add('empty')}
-  }
-
-  // one orchestrated reveal, not scattered effects
-  var targets=document.querySelectorAll('.entry, .pub, .mini-item, .about, .deftable');
-  if(!window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    targets.forEach(function(el){el.classList.add('in')});
-    return;
-  }
-  targets.forEach(function(el){el.classList.add('rise')});
-  var io=new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}
-    });
-  },{rootMargin:'0px 0px -8% 0px',threshold:.05});
-  targets.forEach(function(el){io.observe(el)});
-})();
-</script>
-
 </body>
 </html>
